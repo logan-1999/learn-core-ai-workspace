@@ -6,11 +6,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
 	"learn-core-ai/internal/auth"
 	"learn-core-ai/internal/engine"
+	"learn-core-ai/internal/notebooks"
 	"learn-core-ai/internal/pca"
 	"learn-core-ai/internal/store/graph"
 	"learn-core-ai/internal/store/pgvector"
@@ -24,8 +26,11 @@ type Server struct {
 	users          userStore
 	allowSignup    bool
 	allowedOrigins map[string]bool
-	vectors        *pgvector.Store
-	graph          *graph.Store
+	vectors          *pgvector.Store
+	graph            *graph.Store
+	notebooksDir     string
+	jupyterPublicURL string
+	jupyterToken     string
 }
 
 type userStore interface {
@@ -37,6 +42,16 @@ type userStore interface {
 
 func (s *Server) SetAllowSignup(allow bool) {
 	s.allowSignup = allow
+}
+
+func (s *Server) SetJupyter(notebooksDir, publicURL, token string) {
+	if notebooksDir != "" {
+		s.notebooksDir = notebooksDir
+	}
+	if publicURL != "" {
+		s.jupyterPublicURL = strings.TrimRight(publicURL, "/")
+	}
+	s.jupyterToken = token
 }
 
 func (s *Server) SetCORSAllowedOrigins(raw string) {
@@ -77,6 +92,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/vectors/visualize", s.requireAuth(s.handleVisualizeVectors))
 	mux.HandleFunc("GET /api/graph/visualize", s.requireAuth(s.handleVisualizeGraph))
 	mux.HandleFunc("POST /api/vectors/query", s.requireAuth(s.handleQueryVectors))
+	mux.HandleFunc("POST /api/notebooks/open", s.requireAuth(s.handleOpenNotebook))
 
 	mux.HandleFunc("GET /api/admin/users", s.requireAdmin(s.handleAdminListUsers))
 
@@ -327,6 +343,52 @@ func (s *Server) handleQueryVectors(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, sqlQueryResult{Columns: columns, Rows: rows})
+}
+
+type openNotebookRequest struct {
+	NodeType  string         `json:"nodeType"`
+	Config    map[string]any `json:"config"`
+	NodeLabel string         `json:"nodeLabel"`
+}
+
+func (s *Server) handleOpenNotebook(w http.ResponseWriter, r *http.Request) {
+	var req openNotebookRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+		return
+	}
+	nodeType := strings.TrimSpace(req.NodeType)
+	if nodeType == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "nodeType is required"})
+		return
+	}
+	dir := s.notebooksDir
+	if dir == "" {
+		dir = "/workspace/notebooks"
+	}
+	baseURL := s.jupyterPublicURL
+	if baseURL == "" {
+		baseURL = "/jupyter"
+	}
+	email := claimsFromContext(r.Context()).Email
+	res, err := notebooks.Write(dir, email, nodeType, req.Config, req.NodeLabel)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not create notebook: " + err.Error()})
+		return
+	}
+	parts := strings.Split(res.Path, "/")
+	for i, p := range parts {
+		parts[i] = url.PathEscape(p)
+	}
+	nbURL := baseURL + "/lab/tree/" + strings.Join(parts, "/")
+	if s.jupyterToken != "" {
+		nbURL += "?token=" + url.QueryEscape(s.jupyterToken)
+	}
+	writeJSON(w, http.StatusOK, map[string]string{
+		"url":      nbURL,
+		"path":     res.Path,
+		"filename": res.Filename,
+	})
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {

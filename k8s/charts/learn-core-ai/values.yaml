@@ -154,6 +154,25 @@ redis:
       cpu: 250m
       memory: 256Mi
 
+jupyter:
+  enabled: true
+  image:
+    repository: ghcr.io/logan-1999/learn-core-ai-workspace-jupyter
+    tag: latest
+    pullPolicy: IfNotPresent
+  publicUrl: "/jupyter"
+  token: ""
+  storage:
+    size: 5Gi
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
+
 ingress:
   enabled: false
   className: ""

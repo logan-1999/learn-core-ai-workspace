@@ -1,0 +1,74 @@
+{{- if .Values.jupyter.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-notebooks-pvc
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteMany"]
+  {{- if .Values.jupyter.storage.storageClassName }}
+  storageClassName: {{ .Values.jupyter.storage.storageClassName | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.jupyter.storage.size }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-jupyter
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: jupyter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: jupyter
+  template:
+    metadata:
+      labels:
+        {{- include "learn-core-ai.labels" . | nindent 8 }}
+        app.kubernetes.io/component: jupyter
+    spec:
+      containers:
+        - name: jupyter
+          image: {{ printf "%s:%s" .Values.jupyter.image.repository .Values.jupyter.image.tag | quote }}
+          imagePullPolicy: {{ .Values.jupyter.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8888
+              protocol: TCP
+          env:
+            - name: JUPYTER_BASE_URL
+              value: "/jupyter/"
+            - name: JUPYTER_TOKEN
+              value: {{ .Values.jupyter.token | quote }}
+          volumeMounts:
+            - name: notebooks
+              mountPath: /workspace/notebooks
+          resources:
+            {{- toYaml .Values.jupyter.resources | nindent 12 }}
+      volumes:
+        - name: notebooks
+          persistentVolumeClaim:
+            claimName: {{ include "learn-core-ai.fullname" . }}-notebooks-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-jupyter
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8888
+      targetPort: http
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: jupyter
+{{- end }}

@@ -217,3 +217,16 @@ export interface SqlQueryResult {
 export async function runScopedQuery(query: string): Promise<SqlQueryResult> {
   return apiJson<SqlQueryResult>('/api/vectors/query', { method: 'POST', body: JSON.stringify({ query }) });
 }
+
+// Generates a prefilled step-by-step Jupyter notebook for the given node
+// type/config on the shared notebooks volume and returns its JupyterLab URL.
+export async function openNotebook(
+  nodeType: string,
+  config: Record<string, unknown>,
+  nodeLabel?: string,
+): Promise<{ url: string; path: string; filename: string }> {
+  return apiJson<{ url: string; path: string; filename: string }>('/api/notebooks/open', {
+    method: 'POST',
+    body: JSON.stringify({ nodeType, config, nodeLabel: nodeLabel ?? '' }),
+  });
+}

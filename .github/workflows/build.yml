@@ -40,6 +40,9 @@ jobs:
           - service: frontend
             dockerfile: docker/frontend.Dockerfile
             build_args: VITE_API_BASE=
+          - service: jupyter
+            dockerfile: docker/jupyter.Dockerfile
+            build_args: ""
     steps:
       - name: Check out source
         uses: actions/checkout@v6

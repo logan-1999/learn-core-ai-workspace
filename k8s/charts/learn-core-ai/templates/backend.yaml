@@ -114,6 +114,17 @@ spec:
             timeoutSeconds: 3
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
+          {{- if .Values.jupyter.enabled }}
+          volumeMounts:
+            - name: notebooks
+              mountPath: /workspace/notebooks
+          {{- end }}
+      {{- if .Values.jupyter.enabled }}
+      volumes:
+        - name: notebooks
+          persistentVolumeClaim:
+            claimName: {{ include "learn-core-ai.fullname" . }}-notebooks-pvc
+      {{- end }}
       {{- with .Values.backend.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

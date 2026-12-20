@@ -44,6 +44,10 @@ type Config struct {
 	// request origin (convenient for local development).
 	CORSAllowedOrigins string
 
+	NotebooksDir     string
+	JupyterPublicURL string
+	JupyterToken     string
+
 	Port string
 }
 
@@ -96,6 +100,10 @@ func Load() Config {
 		AdminPassword:   envOr("ADMIN_PASSWORD", "admin"),
 
 		CORSAllowedOrigins: os.Getenv("CORS_ALLOWED_ORIGINS"),
+
+		NotebooksDir:     envOr("NOTEBOOKS_DIR", "/workspace/notebooks"),
+		JupyterPublicURL: strings.TrimRight(envOr("JUPYTER_PUBLIC_URL", "/jupyter"), "/"),
+		JupyterToken:     strings.TrimSpace(os.Getenv("JUPYTER_TOKEN")),
 
 		Port: envOr("PORT", "8080"),
 	}

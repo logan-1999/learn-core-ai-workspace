@@ -58,6 +58,11 @@ services:
       NEO4J_USER: ${NEO4J_USER:-neo4j}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-learn-dev}
       REDIS_ADDR: redis:6379
+      NOTEBOOKS_DIR: /workspace/notebooks
+      JUPYTER_PUBLIC_URL: ${JUPYTER_PUBLIC_URL:-/jupyter}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}
+    volumes:
+      - notebooks:/workspace/notebooks
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -70,6 +75,18 @@ services:
       redis:
         condition: service_healthy
 
+  learn-core-ai-jupyter:
+    build:
+      context: .
+      dockerfile: docker/jupyter.Dockerfile
+    environment:
+      JUPYTER_BASE_URL: /jupyter/
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}
+    volumes:
+      - notebooks:/workspace/notebooks
+    ports:
+      - "8888:8888"
+
   learn-core-ai-frontend:
     build:
       context: .
@@ -80,9 +97,12 @@ services:
       - "3000:8080"
     depends_on:
       - learn-core-ai-backend
+      - learn-core-ai-jupyter
 
 volumes:
   pgdata:
     name: ${POSTGRES_VOLUME_NAME:-learn-core-ai_pgdata}
   neo4jdata:
     name: ${NEO4J_VOLUME_NAME:-learn-core-ai_neo4jdata}
+  notebooks:
+    name: ${NOTEBOOKS_VOLUME_NAME:-learn-core-ai_notebooks}

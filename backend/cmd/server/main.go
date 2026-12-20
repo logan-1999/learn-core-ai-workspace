@@ -85,6 +85,7 @@ func main() {
 	server := api.NewServer(reg, authMgr, userStore, vectors, graphStore)
 	server.SetAllowSignup(cfg.AuthAllowSignup)
 	server.SetCORSAllowedOrigins(cfg.CORSAllowedOrigins)
+	server.SetJupyter(cfg.NotebooksDir, cfg.JupyterPublicURL, cfg.JupyterToken)
 
 	addr := ":" + cfg.Port
 	log.Printf("learn-core-ai backend listening on %s", addr)
