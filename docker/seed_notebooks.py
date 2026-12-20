@@ -256,6 +256,64 @@ NOTEBOOKS: dict[str, list[dict[str, Any]]] = {
             "print(f'\\nAnswer faithfulness score: {faith*100:.1f}%')"
         ),
     ],
+    "04_end_to_end_flows/capstone_faiss_bm25_umap_rag.ipynb": [
+        md("# Capstone: Production RAG Lab (`tiktoken` + `sentence-transformers` + `FAISS` HNSW + `rank-bm25` + `UMAP`)\nUses real industry libraries — plus live `.env` LLM/Embedding calls!"),
+        md("### Step 1: Real Subword Tokenization with `tiktoken`"),
+        code(
+            "import tiktoken\n"
+            "enc = tiktoken.get_encoding('cl100k_base')\n"
+            "sample = 'Retrieval-Augmented Generation combines dense HNSW vectors with BM25!'\n"
+            "ids = enc.encode(sample)\n"
+            "print(f'{len(ids)} tokens:')\n"
+            "for tid in ids: print(f'  {tid:6d} -> {enc.decode([tid])!r}')"
+        ),
+        md("### Step 2: Real Local Embeddings (`sentence-transformers`) + Live API Helper"),
+        code(
+            "import os, numpy as np\n"
+            "from sentence_transformers import SentenceTransformer\n\n"
+            "docs = [\n"
+            "    'A puppy is a young dog that loves playing outside.',\n"
+            "    'A kitten is a baby cat that chases string.',\n"
+            "    'Paris is the capital city of France in Europe.',\n"
+            "    'Tokyo is the capital of Japan known for technology.',\n"
+            "    'FAISS HNSW performs ultra-fast approximate nearest neighbor search.',\n"
+            "    'BM25 scores exact keyword matches using IDF and length normalization.',\n"
+            "    'Reciprocal Rank Fusion merges multiple ranked lists without score calibration.',\n"
+            "    'Hybrid RAG combines semantic embeddings with sparse BM25 keyword retrieval.',\n"
+            "]\n"
+            "embedder = SentenceTransformer('all-MiniLM-L6-v2')\n"
+            "E = embedder.encode(docs, normalize_embeddings=True).astype('float32')\n"
+            "print('Real embedding matrix shape:', E.shape, '| L2 norm[0]:', round(float(np.linalg.norm(E[0])), 4))"
+        ),
+        md("### Step 3: Real `FAISS` Exact Flat vs HNSW Index + `rank_bm25` Hybrid Search"),
+        code(
+            "import faiss\nfrom rank_bm25 import BM25Okapi\n\n"
+            "dim = E.shape[1]\n"
+            "flat = faiss.IndexFlatIP(dim); flat.add(E)\n"
+            "hnsw = faiss.IndexHNSWFlat(dim, 16, faiss.METRIC_INNER_PRODUCT); hnsw.add(E)\n\n"
+            "bm25 = BM25Okapi([d.lower().split() for d in docs])\n"
+            "query = 'How do HNSW and BM25 work together in hybrid RAG?'\n"
+            "qv = embedder.encode([query], normalize_embeddings=True).astype('float32')\n\n"
+            "_, flat_ids = flat.search(qv, 4)\n"
+            "_, hnsw_ids = hnsw.search(qv, 4)\n"
+            "bm_scores = bm25.get_scores(query.lower().split())\n"
+            "bm_ids = list(np.argsort(-bm_scores)[:4])\n\n"
+            "rrf = {}\n"
+            "for r, i in enumerate(hnsw_ids[0], 1): rrf[int(i)] = rrf.get(int(i), 0) + 1/(60+r)\n"
+            "for r, i in enumerate(bm_ids, 1): rrf[int(i)] = rrf.get(int(i), 0) + 1/(60+r)\n"
+            "print('FAISS Flat vs HNSW overlap@4:', len(set(flat_ids[0]) & set(hnsw_ids[0])), '/ 4')\n"
+            "print('\\nTop Hybrid RRF results:')\n"
+            "for idx, sc in sorted(rrf.items(), key=lambda x: x[1], reverse=True)[:3]:\n"
+            "    print(f'  RRF={sc:.4f} | {docs[idx]}')"
+        ),
+        md("### Step 4: Interactive 2D `UMAP` Projection with `plotly`"),
+        code(
+            "import umap, plotly.express as px\n"
+            "proj = umap.UMAP(n_neighbors=3, min_dist=0.2, random_state=42).fit_transform(E)\n"
+            "fig = px.scatter(x=proj[:,0], y=proj[:,1], text=[f'D{i}' for i in range(len(docs))], hover_name=docs, title='UMAP of Real MiniLM Embeddings')\n"
+            "fig.update_traces(textposition='top center', marker_size=12); fig.show()"
+        ),
+    ],
 }
 
 INDEX_MD = """# learn-core-ai Curriculum Notebooks

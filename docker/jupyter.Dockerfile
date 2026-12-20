@@ -9,16 +9,28 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /workspace/notebooks
 
-RUN uv pip install \
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+
+# Full-quality AI / RAG / Vector Search / Visualization stack
+RUN uv pip install --index-url https://download.pytorch.org/whl/cpu torch \
+ && uv pip install \
       jupyterlab>=4.3.0 \
       ipykernel>=6.29.0 \
       numpy>=1.26.0 \
       scipy>=1.14.0 \
       scikit-learn>=1.5.0 \
-      matplotlib>=3.9.0 \
       pandas>=2.2.0 \
+      matplotlib>=3.9.0 \
+      seaborn>=0.13.2 \
+      plotly>=5.24.0 \
       networkx>=3.3 \
-      requests>=2.32.0
+      requests>=2.32.0 \
+      openai>=1.55.0 \
+      tiktoken>=0.8.0 \
+      rank-bm25>=0.2.2 \
+      faiss-cpu>=1.9.0 \
+      umap-learn>=0.5.7 \
+      sentence-transformers>=3.3.0
 
 COPY docker/seed_notebooks.py /opt/seed/seed_notebooks.py
 
