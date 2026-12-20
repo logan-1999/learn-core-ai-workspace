@@ -1,13 +1,15 @@
 FROM python:3.12-slim AS runtime
 
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    UV_NO_CACHE=1 \
+    UV_SYSTEM_PYTHON=1
 
 WORKDIR /workspace/notebooks
 
-RUN pip install --upgrade pip \
- && pip install \
+RUN uv pip install \
       jupyterlab>=4.3.0 \
       ipykernel>=6.29.0 \
       numpy>=1.26.0 \
@@ -20,7 +22,8 @@ RUN pip install --upgrade pip \
 
 RUN useradd --create-home --shell /bin/bash nbuser \
  && mkdir -p /workspace/notebooks \
- && chown -R nbuser:nbuser /workspace /home/nbuser
+ && chown -R nbuser:nbuser /workspace /home/nbuser \
+ && chmod 0777 /workspace/notebooks
 
 USER nbuser
 

@@ -103,9 +103,10 @@ func Write(notebooksDir, userEmail, nodeType string, cfg map[string]any, nodeLab
 
 	folder := userFolder(userEmail)
 	targetDir := filepath.Join(notebooksDir, folder)
-	if err := os.MkdirAll(targetDir, 0o755); err != nil {
+	if err := os.MkdirAll(targetDir, 0o777); err != nil {
 		return Result{}, fmt.Errorf("create notebook dir: %w", err)
 	}
+	_ = os.Chmod(targetDir, 0o777)
 
 	nb := notebook{
 		Cells: buildCells(nodeType, string(cfgBytes), label),
@@ -131,9 +132,10 @@ func Write(notebooksDir, userEmail, nodeType string, cfg map[string]any, nodeLab
 		return Result{}, fmt.Errorf("marshal notebook: %w", err)
 	}
 	targetPath := filepath.Join(targetDir, filename)
-	if err := os.WriteFile(targetPath, data, 0o644); err != nil {
+	if err := os.WriteFile(targetPath, data, 0o666); err != nil {
 		return Result{}, fmt.Errorf("write notebook: %w", err)
 	}
+	_ = os.Chmod(targetPath, 0o666)
 	return Result{
 		Path:     folder + "/" + filename,
 		Filename: filename,

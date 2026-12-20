@@ -44,6 +44,14 @@ services:
       timeout: 3s
       retries: 10
 
+  notebooks-init:
+    image: alpine:3.20
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /workspace/notebooks && chmod 0777 /workspace/notebooks"]
+    volumes:
+      - notebooks:/workspace/notebooks
+    restart: "no"
+
   learn-core-ai-backend:
     build:
       context: .
@@ -74,6 +82,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      notebooks-init:
+        condition: service_completed_successfully
 
   learn-core-ai-jupyter:
     build:
@@ -86,6 +96,9 @@ services:
       - notebooks:/workspace/notebooks
     ports:
       - "8888:8888"
+    depends_on:
+      notebooks-init:
+        condition: service_completed_successfully
 
   learn-core-ai-frontend:
     build:
