@@ -89,9 +89,14 @@ services:
     build:
       context: .
       dockerfile: docker/jupyter.Dockerfile
+    env_file:
+      - path: .env
+        required: false
     environment:
       JUPYTER_BASE_URL: /jupyter/
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - notebooks:/workspace/notebooks
     ports:
