@@ -1,0 +1,9 @@
+.git
+.playwright-mcp
+.env
+.env.*
+**/node_modules
+**/dist
+backend/bin
+*.exe
+npm-debug.log*

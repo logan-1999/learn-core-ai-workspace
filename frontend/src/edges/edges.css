@@ -1,0 +1,43 @@
+/* pointer-events: none on the wrap (and so, by inheritance, the label
+   inside it) lets a click land on the actual edge path underneath instead
+   of being swallowed here, since the label sits right at the edge's own
+   midpoint, exactly where someone would naturally try to click it to
+   select it. Only the delete button opts back into catching clicks. */
+.fb-edge-label-wrap {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.fb-edge-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.fb-edge-delete {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.fb-edge-delete:hover {
+  background: var(--danger);
+  color: #fff;
+}

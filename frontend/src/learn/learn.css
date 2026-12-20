@@ -1,0 +1,470 @@
+.learn-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 24, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 24px;
+}
+
+.learn-modal {
+  width: 640px;
+  max-width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(16, 24, 40, 0.28);
+  overflow: hidden;
+}
+
+.learn-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.learn-modal__header h2 {
+  margin: 0 0 3px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.learn-modal__header p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.learn-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: none;
+  border-radius: 7px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.learn-modal__close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.learn-modal__body {
+  overflow-y: auto;
+  padding: 18px 20px 22px;
+}
+
+.learn-section {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.learn-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.learn-section h3 {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.learn-section p {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.learn-section p strong,
+.learn-bullets strong,
+.learn-formula__note strong {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.learn-section p:last-child {
+  margin-bottom: 0;
+}
+
+.learn-formula {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 7px;
+  padding: 11px 13px;
+  margin: 6px 0 8px;
+  overflow-x: auto;
+}
+
+.learn-formula .katex {
+  font-size: 1.05em;
+  color: var(--accent-ink);
+}
+
+.learn-formula .katex-display {
+  margin: 0;
+}
+
+.learn-formula__note {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  margin-top: 7px;
+  white-space: normal;
+}
+
+.learn-pseudocode {
+  margin: 6px 0 8px;
+  padding: 11px 14px 11px 30px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.learn-pseudocode li {
+  margin-bottom: 2px;
+}
+
+.learn-pseudocode li::marker {
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+
+.learn-pseudocode li:last-child {
+  margin-bottom: 0;
+}
+
+.learn-bullets {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.learn-bullets li {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.learn-bullets li:last-child {
+  margin-bottom: 0;
+}
+
+/* --- demo shell --- */
+
+.learn-demo {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 14px;
+}
+
+.learn-demo__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.learn-demo__controls--grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+}
+
+.learn-demo__controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.learn-demo__controls input[type='range'] {
+  width: 140px;
+  accent-color: var(--accent);
+}
+
+.learn-demo__controls select {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.learn-demo__controls span {
+  font-family: var(--font-mono);
+  color: var(--accent-ink);
+  min-width: 2ch;
+}
+
+.learn-demo__stat {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.learn-demo__stat b {
+  color: var(--ink);
+}
+
+/* --- chunker text visualization --- */
+
+.learn-demo__text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.9;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+
+/* --- similarity vector plot --- */
+
+.learn-sim-svg {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+/* --- clustering / ANN scatter plots --- */
+
+.learn-scatter-svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+/* --- chunker discrete chunk list (sentence / recursive) --- */
+
+.learn-chunk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.learn-chunk-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.learn-chunk-card__label {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  margin-bottom: 3px;
+}
+
+/* --- retriever bars --- */
+
+.learn-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.learn-bar-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 36px;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  opacity: 0.4;
+}
+
+.learn-bar-row--in {
+  opacity: 1;
+}
+
+.learn-bar-row__label {
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.learn-bar-row--in .learn-bar-row__label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.learn-bar-row__track {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.learn-bar-row__fill {
+  height: 100%;
+  background: var(--ink-faint);
+  border-radius: 4px;
+}
+
+.learn-bar-row--in .learn-bar-row__fill {
+  background: var(--accent);
+}
+
+.learn-bar-row--flagged .learn-bar-row__fill {
+  background: var(--danger);
+}
+
+.learn-bar-row--flagged .learn-bar-row__label {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.learn-bar-row__dist {
+  font-family: var(--font-mono);
+  color: var(--ink-faint);
+  text-align: right;
+}
+
+/* --- embedding vector bars --- */
+
+.learn-vec {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 90px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+
+.learn-vec__bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 4px;
+}
+
+.learn-vec__half {
+  flex: 1;
+  display: flex;
+}
+
+.learn-vec__half--top {
+  align-items: flex-end;
+}
+
+.learn-vec__half--bottom {
+  align-items: flex-start;
+  border-top: 1px solid var(--border);
+}
+
+.learn-vec__fill {
+  width: 100%;
+  border-radius: 2px;
+}
+
+.learn-vec__fill--pos {
+  background: var(--accent);
+}
+
+.learn-vec__fill--neg {
+  background: #b45309;
+}
+
+.learn-vec__ellipsis {
+  flex: none;
+  align-self: center;
+  font-size: 10px;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  padding-left: 6px;
+  white-space: nowrap;
+}
+
+/* --- flow diagram (where a node fits) --- */
+
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 2px;
+}
+
+.flow-diagram__column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flow-diagram__box {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+}
+
+.flow-diagram__box--context {
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+.flow-diagram__box--current {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.flow-diagram__arrow {
+  flex: none;
+  color: var(--ink-faint);
+  font-size: 15px;
+}

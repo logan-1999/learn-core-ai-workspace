@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+
+# Go
+backend/bin/
+*.exe
+
+# Node
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# Playwright MCP test artifacts (screenshots, console logs)
+.playwright-mcp/
+
+# Docker volumes (named volumes live outside the repo, but just in case)
+pgdata/
+neo4jdata/

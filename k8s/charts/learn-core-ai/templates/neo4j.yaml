@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-neo4j
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: neo4j
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: neo4j
+  ports:
+    - name: browser
+      port: 7474
+      targetPort: 7474
+    - name: bolt
+      port: 7687
+      targetPort: 7687
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-neo4j
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: neo4j
+spec:
+  serviceName: {{ include "learn-core-ai.fullname" . }}-neo4j
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: neo4j
+  template:
+    metadata:
+      labels:
+        {{- include "learn-core-ai.labels" . | nindent 8 }}
+        app.kubernetes.io/component: neo4j
+    spec:
+      securityContext:
+        fsGroup: 7474
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: neo4j
+          image: {{ printf "%s:%s" .Values.neo4j.image.repository .Values.neo4j.image.tag | quote }}
+          imagePullPolicy: {{ .Values.neo4j.image.pullPolicy }}
+          ports:
+            - name: browser
+              containerPort: 7474
+            - name: bolt
+              containerPort: 7687
+          env:
+            - name: AUTH_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "learn-core-ai.secretName" . }}
+                  key: NEO4J_PASSWORD
+            - name: NEO4J_AUTH
+              value: {{ printf "%s/$(AUTH_PASS)" .Values.neo4j.username | quote }}
+            - name: NEO4J_server_memory_heap_initial__size
+              value: {{ .Values.neo4j.memory.heapInitial | quote }}
+            - name: NEO4J_server_memory_heap_max__size
+              value: {{ .Values.neo4j.memory.heapMax | quote }}
+            - name: NEO4J_server_memory_pagecache_size
+              value: {{ .Values.neo4j.memory.pagecache | quote }}
+          startupProbe:
+            tcpSocket:
+              port: bolt
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: bolt
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: bolt
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.neo4j.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      {{- if not .Values.neo4j.storage.enabled }}
+      volumes:
+        - name: data
+          emptyDir: {}
+      {{- end }}
+  {{- if .Values.neo4j.storage.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- if .Values.neo4j.storage.storageClassName }}
+        storageClassName: {{ .Values.neo4j.storage.storageClassName | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.neo4j.storage.size }}
+  {{- end }}

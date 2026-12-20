@@ -1,0 +1,23 @@
+learn-core-ai has been deployed!
+
+{{- if .Values.ingress.enabled }}
+Access the app via Ingress:
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else }}
+Port-forward the frontend service to open learn-core-ai locally:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "learn-core-ai.fullname" . }}-frontend 3000:{{ .Values.frontend.service.port }}
+Then visit: http://localhost:3000
+{{- end }}
+
+Default admin username: {{ .Values.auth.adminEmail }}
+{{- if not .Values.llm.model }}
+
+NOTE: llm.model is not set yet. Chat nodes will return a configuration error until you set llm.model (and llm.baseUrl / llm.apiKey if required).
+{{- end }}
+{{- if not .Values.embedding.model }}
+NOTE: embedding.model is not set yet. Embedding nodes will return a configuration error until you set embedding.model.
+{{- end }}

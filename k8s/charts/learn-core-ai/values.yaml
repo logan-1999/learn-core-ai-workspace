@@ -1,0 +1,166 @@
+# Default values for learn-core-ai.
+# Override LLM/embedding settings via --set or a custom values file.
+
+nameOverride: ""
+fullnameOverride: ""
+
+# LLM & Embedding configuration (bring your own OpenAI-compatible or Azure OpenAI models).
+llm:
+  # "openai" (default, works with OpenAI, Ollama, LM Studio, vLLM, Groq, OpenRouter, LiteLLM, etc.) or "azure"
+  provider: "openai"
+  # Base URL including /v1 for OpenAI-compatible APIs (e.g. https://api.openai.com/v1 or http://ollama:11434/v1).
+  # For Azure OpenAI, use your resource endpoint (e.g. https://<resource>.openai.azure.com).
+  baseUrl: ""
+  # Chat model name (or Azure deployment name).
+  model: ""
+  # Required only when provider is "azure" (e.g. "2024-10-21").
+  apiVersion: ""
+  # HTTP request timeout in seconds.
+  timeoutSeconds: 60
+  # Optional API key (leave empty for unauthenticated local servers like Ollama).
+  # For production, prefer secrets.existingSecret over passing keys in values files.
+  apiKey: ""
+
+embedding:
+  # Leave blank to inherit from llm.*
+  provider: ""
+  baseUrl: ""
+  # Embedding model name (or Azure deployment name).
+  model: ""
+  apiVersion: ""
+  # Optional output dimensions (sent to provider when > 0).
+  dimensions: 0
+  # Leave blank to inherit llm.apiKey (only when sharing the same baseUrl).
+  apiKey: ""
+
+auth:
+  allowSignup: true
+  # Bootstrap admin account created on first startup if it does not already exist.
+  adminEmail: "admin"
+  adminPassword: ""
+  # Leave blank to auto-generate a random secret in the chart Secret (or set secrets.existingSecret).
+  jwtSecret: ""
+  # Comma-separated CORS origin allowlist. Leave blank to reflect request origins (convenient for local dev).
+  corsAllowedOrigins: ""
+
+# Optional extra environment variables passed to the backend container.
+extraEnv: []
+
+# Optional existing Kubernetes Secret containing any of:
+#   POSTGRES_PASSWORD, NEO4J_PASSWORD, AUTH_JWT_SECRET, ADMIN_PASSWORD, LLM_API_KEY, EMBEDDING_API_KEY
+# When set, the chart does not create its own Secret resource.
+existingSecret: ""
+
+imagePullSecrets: []
+
+backend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/logan-1999/learn-core-ai-workspace-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/logan-1999/learn-core-ai-workspace-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+postgres:
+  image:
+    repository: pgvector/pgvector
+    tag: pg16
+    pullPolicy: IfNotPresent
+  database: learn
+  username: learn
+  # Leave blank to auto-generate a random password stored in the chart Secret.
+  password: ""
+  storage:
+    enabled: true
+    size: 5Gi
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+neo4j:
+  image:
+    repository: neo4j
+    tag: 5-community
+    pullPolicy: IfNotPresent
+  username: neo4j
+  # Leave blank to auto-generate a random password stored in the chart Secret.
+  password: ""
+  memory:
+    heapInitial: 256m
+    heapMax: 512m
+    pagecache: 256m
+  storage:
+    enabled: true
+    size: 5Gi
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
+
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: learn-core-ai.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []

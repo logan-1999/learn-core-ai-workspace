@@ -1,0 +1,621 @@
+.fb-node {
+  /* Scoped overrides, not a global token change: every var(--border) and
+     var(--ink-faint) used by this node's own children (header, labels,
+     output boxes, badges) picks up these darker values through normal CSS
+     inheritance, without touching the left/right/bottom panes, which use
+     the same two tokens at their original, lighter values. */
+  --border: #9a9aa8;
+  --ink-faint: #5e5e6c;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 7px;
+  font-size: 9.5px;
+  box-shadow: 0 2px 5px #25254008, 0 1px 2px #25254005;
+}
+
+.fb-node__restart {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font: 500 12px var(--font-sans);
+  box-shadow: 0 2px 8px #00000014;
+  cursor: pointer;
+}
+
+.fb-node__restart:disabled {
+  color: var(--ink-faint);
+  cursor: default;
+}
+
+/* A warm, sticky-note tint distinguishes a Note from every functional node
+   at a glance: it's the one thing on the canvas that never runs. */
+.fb-node--note {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+
+.fb-node__note-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--warning);
+  padding: 0;
+}
+
+.fb-node__note-title:focus {
+  outline: none;
+}
+
+.fb-node__note-body {
+  flex: 1 1 auto;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  padding: 2px;
+}
+
+.fb-node__note-body:focus {
+  outline: none;
+}
+
+.fb-node__note-body::placeholder {
+  color: var(--ink-faint);
+}
+
+/* React Flow puts .selected on the node wrapper, not our inner card; style
+   through it so a clicked node visibly matches its highlighted audit entry. */
+.react-flow__node.selected .fb-node {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* Set as a node's className for ~450ms, in execution order, right after a
+   run completes: a quick "this one just ran" pulse playing back the engine's
+   own order, not a loading state (the real output is already showing). */
+.react-flow__node.fb-node-pulse .fb-node {
+  border-color: var(--warning);
+  animation: fb-node-pulse 0.45s ease-out;
+}
+
+@keyframes fb-node-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--warning-soft);
+  }
+
+  40% {
+    box-shadow: 0 0 0 6px var(--warning-soft);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* Set as a node's className the instant the backend reaches it (before its
+   result exists at all) and left on for however long that node actually
+   takes to run — a real "this one is working right now" state, not a fixed
+   -duration animation like fb-node-pulse above. Cleared the moment the
+   node's own result arrives, when applyNodeResult overwrites className
+   with fb-node-pulse instead. */
+.react-flow__node.fb-node-active .fb-node {
+  border-color: var(--warning);
+  animation: fb-node-active 1.1s ease-in-out infinite;
+}
+
+@keyframes fb-node-active {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--warning-soft);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px var(--warning-soft);
+  }
+}
+
+.fb-node__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 9.5px;
+  color: var(--accent-ink);
+  margin-bottom: 4px;
+}
+
+.fb-node__badge {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.fb-node__learn,
+.fb-node__delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.fb-node__learn {
+  margin-left: auto;
+  background: var(--lavender-soft);
+  color: var(--lavender);
+}
+
+.fb-node__delete {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.fb-node__upload {
+  margin-left: auto;
+}
+
+.fb-node__learn:hover {
+  background: var(--lavender);
+  color: #fff;
+}
+
+.fb-node__upload:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.fb-node__upload:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.fb-spin {
+  animation: fb-spin 0.8s linear infinite;
+}
+
+@keyframes fb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fb-node__upload-progress {
+  flex: 0 0 auto;
+  position: relative;
+  height: 3px;
+  background: var(--surface-2);
+  border-radius: 2px;
+  margin-bottom: 5px;
+  overflow: hidden;
+}
+
+.fb-node__upload-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.15s ease-out;
+}
+
+/* Once the transfer itself hits 100%, there's no more byte-level progress
+   to report while the server extracts/OCRs the file, so switch to a
+   sliding indicator instead of sitting at a misleadingly-"done" full bar. */
+.fb-node__upload-progress-fill[data-indeterminate] {
+  width: 40% !important;
+  animation: fb-upload-indeterminate 1.1s ease-in-out infinite;
+}
+
+@keyframes fb-upload-indeterminate {
+  0% {
+    left: -40%;
+  }
+
+  100% {
+    left: 100%;
+  }
+}
+
+.fb-node__attachment {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 5px;
+  margin-bottom: 5px;
+}
+
+.fb-node__attachment-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fb-node__attachment-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.fb-node__attachment-remove:hover,
+.fb-node__delete:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.fb-node__field-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 28px;
+  display: flex;
+  margin-bottom: 5px;
+}
+
+.fb-node__description {
+  flex: none;
+  margin: 0 0 5px;
+  color: var(--ink-soft);
+  font-size: 9px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fb-node--chat .fb-node__field-wrap {
+  flex: 0 0 34px;
+}
+
+.fb-node__distribution {
+  flex: 0 0 auto;
+  margin: 4px 0;
+}
+
+.fb-node__chart-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  margin: 3px 0;
+  background: var(--surface-2);
+  border-radius: 5px;
+}
+
+.fb-node__chart-tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  border: none;
+  border-radius: 3px;
+  padding: 3px 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.fb-node__chart-tabs button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 3px #00000012;
+}
+
+.fb-node__distribution figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.fb-node__distribution svg {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+
+.fb-node__skew-chart svg {
+  height: 64px;
+}
+
+.fb-node__distribution text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fb-node__distribution-mean {
+  font-size: 9px;
+  color: var(--ink-soft);
+}
+
+.fb-node--statistics-result {
+  overflow-y: auto;
+}
+
+.fb-node__statistics-note {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.fb-node__statistics-note p {
+  margin: 0 0 8px;
+}
+
+.fb-node__statistics-note p:last-child {
+  margin-bottom: 0;
+}
+
+.fb-node__field-icon {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: var(--ink-faint);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.fb-node__field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 16px 6px 5px;
+  overflow-y: auto;
+}
+
+.fb-node__field:focus,
+.fb-node__number:focus {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+
+.fb-node__inline-label {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.fb-node__number {
+  width: 44px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+.fb-node__select {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 3px;
+}
+
+.fb-node__output {
+  flex: 1 1 auto;
+  min-height: 28px;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 5px 6px 8px;
+  margin-top: 4px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.fb-node__error {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 5px;
+  padding: 5px 6px;
+  margin-top: 4px;
+}
+
+.fb-node__skipped {
+  flex: 0 0 auto;
+  font-size: 9px;
+  font-style: italic;
+  color: var(--ink-faint);
+  background: var(--surface-2);
+  border-radius: 5px;
+  padding: 5px 6px;
+  margin-top: 4px;
+}
+
+/* drag handles ship from @xyflow/react's own stylesheet; just recolor them */
+.react-flow__handle {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border: 1.5px solid var(--surface);
+}
+
+/* flex: 0 0 auto (not 1 1 auto) so this never stretches to fill whatever
+   room is left in the card: with a fixed gap instead of space-evenly, two
+   branch rows sit close together regardless of how much extra height the
+   node happens to have, rather than spreading out to fill it. */
+.fb-node__branches {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fb-node__branch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+
+.fb-node__branch--active {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.fb-node__tags {
+  flex: 0 0 auto;
+  margin-bottom: 5px;
+}
+
+.fb-node__tags-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--ink-soft);
+  margin-bottom: 3px;
+}
+
+.fb-node__tags-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.fb-node__tags-add:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.fb-node__tags-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 3px;
+}
+
+.fb-node__tags-key,
+.fb-node__tags-value {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+.fb-node__tags-sep {
+  font-size: 9px;
+  color: var(--ink-faint);
+  flex: 0 0 auto;
+}
+
+.fb-node__tags-remove {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.fb-node__tags-remove:hover {
+  background: var(--danger);
+  color: #fff;
+}

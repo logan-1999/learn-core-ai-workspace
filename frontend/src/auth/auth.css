@@ -1,0 +1,314 @@
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: auto;
+  display: flex;
+  padding: 32px 20px;
+  background: var(--bg);
+}
+
+.auth-page::before {
+  content: '';
+  position: fixed;
+  inset: -36px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/Agent-Proliferation-Managing-the-Enterprise-AI-Agent-Explosion.jpg') center / cover no-repeat;
+  filter: blur(12px) brightness(0.78);
+}
+
+.auth-card {
+  width: min(380px, 100%);
+  flex-shrink: 0;
+  margin: auto;
+  background: #f5f5f7;
+  border: 1px solid #ffffffb3;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 24px 72px #00000040, 0 2px 8px #0000001a, inset 0 1px 0 #ffffffcc;
+  animation: auth-appear 240ms ease-out both;
+}
+
+.auth-card__brand {
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 28px;
+  overflow: hidden;
+  border: 1.5px solid var(--brand);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.auth-card__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.auth-card__brand-word {
+  padding: 9px 14px;
+}
+
+.auth-tabs {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 24px;
+  background: #7676801f;
+}
+
+.auth-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  min-height: 36px;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.auth-tab--active {
+  background: var(--surface);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 4px #0000001f, 0 0 0 0.5px #00000008;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.auth-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink);
+  background: #ffffffb3;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 11px;
+  box-shadow: inset 0 1px 2px #00000005;
+}
+
+.auth-field__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-get-token {
+  padding: 5px 9px;
+  border: 1px solid #001f54;
+  border-radius: 6px;
+  color: #fff;
+  background: #001f54;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.auth-get-token:hover {
+  color: #fff;
+  background: #003070;
+  border-color: #003070;
+}
+
+.auth-field input:focus {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+
+.auth-hint {
+  margin: -6px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.auth-hint a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.auth-hint a:hover {
+  color: var(--accent-ink);
+}
+
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 7px;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+
+.auth-error svg {
+  flex-shrink: 0;
+}
+
+.auth-submit {
+  min-height: 42px;
+  background: linear-gradient(#1686ff, #0071ed);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 1px 3px #005ec426;
+}
+
+.auth-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.auth-submit:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.auth-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-card {
+    background: #f5f5f7d6;
+    backdrop-filter: blur(28px) saturate(140%);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+  }
+}
+
+@keyframes auth-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .auth-card {
+    background: #f5f5f7;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-page { padding: 24px 16px; }
+  .auth-card { padding: 28px 22px; }
+  .auth-field input { font-size: 16px; }
+}
+
+.admin-user-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-user-table {
+  width: 100%;
+  min-width: 740px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.admin-user-table th,
+.admin-user-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.admin-user-table tr>*+* {
+  border-left: 1px solid var(--border);
+}
+
+.admin-user-table thead th {
+  background: var(--surface-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-user-table tbody tr:last-child>* {
+  border-bottom: none;
+}
+
+.admin-user-table__time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-user-row__email {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.admin-user-row__role {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+
+.admin-user-row__role {
+  overflow-wrap: anywhere;
+}
+
+.admin-user-row__button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: none;
+}
+
+.admin-user-row__button:hover {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}

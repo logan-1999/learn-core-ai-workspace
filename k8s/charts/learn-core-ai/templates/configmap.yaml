@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-config
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+data:
+  PORT: "8080"
+  LLM_PROVIDER: {{ .Values.llm.provider | quote }}
+  LLM_BASE_URL: {{ .Values.llm.baseUrl | quote }}
+  LLM_MODEL: {{ .Values.llm.model | quote }}
+  LLM_API_VERSION: {{ .Values.llm.apiVersion | quote }}
+  LLM_TIMEOUT_SECONDS: {{ .Values.llm.timeoutSeconds | quote }}
+  EMBEDDING_PROVIDER: {{ .Values.embedding.provider | quote }}
+  EMBEDDING_BASE_URL: {{ .Values.embedding.baseUrl | quote }}
+  EMBEDDING_MODEL: {{ .Values.embedding.model | quote }}
+  EMBEDDING_API_VERSION: {{ .Values.embedding.apiVersion | quote }}
+  EMBEDDING_DIMENSIONS: {{ .Values.embedding.dimensions | quote }}
+  NEO4J_URI: {{ printf "bolt://%s-neo4j:7687" (include "learn-core-ai.fullname" .) | quote }}
+  NEO4J_USER: {{ .Values.neo4j.username | quote }}
+  {{- if .Values.redis.enabled }}
+  REDIS_ADDR: {{ printf "%s-redis:6379" (include "learn-core-ai.fullname" .) | quote }}
+  {{- end }}
+  AUTH_ALLOW_SIGNUP: {{ .Values.auth.allowSignup | quote }}
+  ADMIN_EMAIL: {{ .Values.auth.adminEmail | quote }}
+  CORS_ALLOWED_ORIGINS: {{ .Values.auth.corsAllowedOrigins | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-postgres-init
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+data:
+  init.sql: |
+    CREATE EXTENSION IF NOT EXISTS vector;
+
+    CREATE TABLE IF NOT EXISTS chunks (
+        id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        document_id text NOT NULL,
+        content     text NOT NULL,
+        metadata    jsonb NOT NULL DEFAULT '{}'::jsonb,
+        embedding   vector,
+        user_email  text NOT NULL DEFAULT '',
+        created_at  timestamptz NOT NULL DEFAULT now()
+    );
+
+    CREATE INDEX IF NOT EXISTS chunks_document_id_idx ON chunks (document_id);
+    CREATE INDEX IF NOT EXISTS chunks_metadata_tags_idx ON chunks USING gin ((metadata -> 'tags'));
+    CREATE INDEX IF NOT EXISTS chunks_user_email_idx ON chunks (user_email);
+
+    CREATE TABLE IF NOT EXISTS semantic_cache (
+        id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        query       text NOT NULL,
+        answer      text NOT NULL,
+        embedding   vector NOT NULL,
+        metadata    jsonb NOT NULL DEFAULT '{}'::jsonb,
+        user_email  text NOT NULL DEFAULT '',
+        created_at  timestamptz NOT NULL DEFAULT now()
+    );
+
+    CREATE INDEX IF NOT EXISTS semantic_cache_metadata_tags_idx ON semantic_cache USING gin ((metadata -> 'tags'));
+    CREATE INDEX IF NOT EXISTS semantic_cache_user_email_idx ON semantic_cache (user_email);
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "learn-core-ai.fullname" . }}-nginx
+  labels:
+    {{- include "learn-core-ai.labels" . | nindent 4 }}
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        server_name _;
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location = /healthz {
+            access_log off;
+            add_header Content-Type text/plain;
+            return 200 'ok';
+        }
+
+        location /api/ {
+            proxy_pass http://{{ include "learn-core-ai.fullname" . }}-backend:{{ .Values.backend.service.port }};
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_buffering off;
+            proxy_cache off;
+            proxy_read_timeout 600s;
+            proxy_send_timeout 600s;
+        }
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }
