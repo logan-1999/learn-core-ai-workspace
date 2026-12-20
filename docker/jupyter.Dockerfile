@@ -20,13 +20,15 @@ RUN uv pip install \
       networkx>=3.3 \
       requests>=2.32.0
 
+COPY docker/seed_notebooks.py /opt/seed/seed_notebooks.py
+
 RUN useradd --create-home --shell /bin/bash nbuser \
  && mkdir -p /workspace/notebooks \
- && chown -R nbuser:nbuser /workspace /home/nbuser \
+ && chown -R nbuser:nbuser /workspace /home/nbuser /opt/seed \
  && chmod 0777 /workspace/notebooks
 
 USER nbuser
 
 EXPOSE 8888
 
-CMD ["sh", "-c", "jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --ServerApp.root_dir=/workspace/notebooks --ServerApp.base_url=${JUPYTER_BASE_URL:-/jupyter/} --ServerApp.token=${JUPYTER_TOKEN:-} --ServerApp.password='' --ServerApp.allow_origin='*' --ServerApp.disable_check_xsrf=True"]
+CMD ["sh", "-c", "python /opt/seed/seed_notebooks.py && exec jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --ServerApp.root_dir=/workspace/notebooks --ServerApp.base_url=${JUPYTER_BASE_URL:-/jupyter/} --ServerApp.token=${JUPYTER_TOKEN:-} --ServerApp.password='' --ServerApp.allow_origin='*' --ServerApp.disable_check_xsrf=True"]
