@@ -8,6 +8,28 @@ Modern AI pipelines are often hidden behind opaque SDK calls. **learn-core-ai** 
 
 It runs completely standalone with **no vendor lock-in**: plug in any OpenAI-compatible API (OpenAI, Ollama, LM Studio, vLLM, Groq, OpenRouter, LiteLLM, etc.) or Azure OpenAI — and optionally use separate providers for chat and embeddings.
 
+## Screenshots
+
+### Visual flow canvas & live execution
+Run multi-node pipelines with real-time streaming output, per-node latency badges, and side-by-side comparisons (shown here: all seven chunking strategies running on the same input).
+
+![Visual flow canvas showing live execution of all seven chunking strategies](docs/screenshots/chunking-execution.png)
+
+### Ready-to-run workflow templates
+Built-in sheet templates cover RAG ingestion and query, embeddings exploration, chunking, semantic caching, hybrid retrieval (Vector + BM25 fused with RRF), late interaction (ColBERT), query transformation, knowledge graphs, and evaluation.
+
+![Hybrid Retriever workflow template on the canvas](docs/screenshots/hybrid-retriever.png)
+
+### Interactive Learn guides & live demos
+Every node includes a **Learn** modal explaining the intuition, algorithm, and trade-offs — complete with interactive client-side demos (such as adjusting RRF `k` below) and an **Open in Jupyter** shortcut.
+
+![Hybrid Retriever interactive Learn modal with live RRF slider demo](docs/screenshots/learn-modal-demo.png)
+
+### Vector & data explorer
+Inspect stored `pgvector` chunks projected to 2D with PCA, explore Neo4j knowledge graph entities, and run scoped SQL queries right from the **Visualize** view.
+
+![Visualize page showing 2D PCA map of stored embeddings and knowledge graph section](docs/screenshots/visualize-data.png)
+
 ## What this provides
 
 ### Visual flow canvas & live execution
